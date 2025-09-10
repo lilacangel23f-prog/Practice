@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EFL Learning Game - Letters C and G</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #f3e8ff, #e9d5ff);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .game-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, #faf5ff, #f3e8ff);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .title {
+            color: #7c3aed;
+            font-size: 2.2em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .score-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .score {
+            background: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            font-weight: bold;
+            color: #7c3aed;
+        }
+
+        .question-type {
+            background: #ddd6fe;
+            color: #5b21b6;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: #e5e7eb;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #7c3aed, #10b981);
+            border-radius: 6px;
+            transition: width 0.3s ease;
+        }
+
+        .question-section {
+            text-align: center;
+            margin: 40px 0;
+        }
+
+        .question-image {
+            font-size: 4em;
+            margin-bottom: 20px;
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 15px;
+            display: inline-block;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .letter-display {
+            font-weight: bold;
+            color: #7c3aed;
+            background: #ddd6fe;
+            font-size: 3em;
+        }
+
+        .question-text {
+            font-size: 1.4em;
+            color: #374151;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .word-info {
+            color: #6b7280;
+            font-style: italic;
+            margin-bottom: 30px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            max-width: 500px;
+            margin: 0 auto 30px;
+        }
+
+        .option-button {
+            background: #f3e8ff;
+            border: 3px solid #ddd6fe;
+            color: #7c3aed;
+            font-size: 1.1em;
+            font-weight: bold;
+            padding: 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .option-button:hover {
+            background: #e9d5ff;
+            border-color: #c4b5fd;
+            transform: translateY(-2px);
+        }
+
+        .option-button:active {
+            transform: translateY(0);
+        }
+
+        .option-button.correct {
+            background: #d1fae5;
+            border-color: #10b981;
+            color: #059669;
+        }
+
+        .option-button.incorrect {
+            background: #fee2e2;
+            border-color: #ef4444;
+            color: #dc2626;
+        }
+
+        .feedback {
+            text-align: center;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .feedback.correct {
+            background: #d1fae5;
+            color: #059669;
+            border: 2px solid #10b981;
+        }
+
+        .feedback.incorrect {
+            background: #fee2e2;
+            color: #dc2626;
+            border: 2px solid #ef4444;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .control-button {
+            background: #6b7280;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .control-button:hover {
+            background: #4b5563;
+        }
+
+        .control-button.primary {
+            background: #10b981;
+        }
+
+        .control-button.primary:hover {
+            background: #059669;
+        }
+
+        .completion-screen {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .trophy {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .completion-title {
+            color: #10b981;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        .final-score {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            font-size: 1.3em;
+        }
+
+        .review-mode {
+            background: #fed7aa;
+            color: #ea580c;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .mistakes-info {
+            background: #fed7aa;
+            border: 2px solid #fb923c;
+            color: #ea580c;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1 class="title">🎓 EFL Game - Letters C & G</h1>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="gameScreen">
+            <div class="score-info">
+                <div class="score">Score: <span id="scoreDisplay">0/12</span></div>
+                <div id="questionType" class="question-type">Letter Recognition</div>
+                <div id="reviewMode" class="review-mode hidden">Review Mode</div>
+            </div>
+
+            <div class="progress-bar">
+                <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+            </div>
+            <p id="progressText" style="text-align: center; color: #6b7280; margin-bottom: 20px;">Question 1 of 12</p>
+
+            <div class="question-section">
+                <div id="questionImage" class="question-image">🍪</div>
+                <h2 id="questionText" class="question-text">Which letter does "cookie" start with?</h2>
+                <p id="wordInfo" class="word-info">Word: cookie</p>
+                
+                <div class="options-grid">
+                    <button class="option-button" onclick="selectAnswer(0)">C</button>
+                    <button class="option-button" onclick="selectAnswer(1)">G</button>
+                    <button class="option-button" onclick="selectAnswer(2)">K</button>
+                    <button class="option-button" onclick="selectAnswer(3)">B</button>
+                </div>
+            </div>
+
+            <div id="feedback" class="feedback hidden">
+                🎉 Correct! Well done!
+            </div>
+
+            <div class="controls">
+                <button class="control-button" onclick="shuffleQuestions()">🔀 Shuffle</button>
+                <button class="control-button primary" onclick="restartGame()">🔄 Restart</button>
+            </div>
+
+            <div id="mistakesInfo" class="mistakes-info hidden">
+                📚 Questions will be reviewed after this round
+            </div>
+        </div>
+
+        <!-- Completion Screen -->
+        <div id="completionScreen" class="completion-screen hidden">
+            <div class="trophy">🏆</div>
+            <h2 class="completion-title">Congratulations!</h2>
+            <p style="font-size: 1.3em; margin-bottom: 20px;">You completed the lesson!</p>
+            <div class="final-score">
+                Final Score: <span id="finalScore" style="color: #7c3aed; font-weight: bold;">12/12</span>
+                <p style="color: #6b7280; margin-top: 10px;">You've mastered letters C and G! 🎓</p>
+            </div>
+            <button class="control-button primary" onclick="restartGame()" style="font-size: 1.1em; padding: 15px 30px;">
+                🔄 Play Again
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                id: 1,
+                type: 'Letter Recognition',
+                question: 'Which letter does "cookie" start with?',
+                options: ['C', 'G', 'K', 'B'],
+                correct: 0,
+                image: '🍪',
+                word: 'cookie'
+            },
+            {
+                id: 2,
+                type: 'Letter Recognition',
+                question: 'Which letter does "goat" start with?',
+                options: ['C', 'G', 'T', 'D'],
+                correct: 1,
+                image: '🐐',
+                word: 'goat'
+            },
+            {
+                id: 3,
+                type: 'Letter Recognition',
+                question: 'Which letter does "car" start with?',
+                options: ['C', 'G', 'R', 'A'],
+                correct: 0,
+                image: '🚗',
+                word: 'car'
+            },
+            {
+                id: 4,
+                type: 'Letter Recognition',
+                question: 'Which letter does "girl" start with?',
+                options: ['C', 'G', 'L', 'R'],
+                correct: 1,
+                image: '👧',
+                word: 'girl'
+            },
+            {
+                id: 5,
+                type: 'Grammar - Articles',
+                question: 'Complete the sentence: Is this ___ boy?',
+                options: ['a', 'an', 'the', 'some'],
+                correct: 0,
+                image: '👦',
+                word: 'boy'
+            },
+            {
+                id: 6,
+                type: 'Grammar - Articles',
+                question: 'Complete the sentence: Is this ___ apple?',
+                options: ['a', 'an', 'the', 'some'],
+                correct: 1,
+                image: '🍎',
+                word: 'apple'
+            },
+            {
+                id: 7,
+                type: 'Word Recognition',
+                question: 'What is this?',
+                options: ['car', 'cat', 'cake', 'cup'],
+                correct: 0,
+                image: '🚗',
+                word: 'car'
+            },
+            {
+                id: 8,
+                type: 'Word Recognition',
+                question: 'What is this?',
+                options: ['goat', 'cat', 'dog', 'cow'],
+                correct: 0,
+                image: '🐐',
+                word: 'goat'
+            },
+            {
+                id: 9,
+                type: 'Word Recognition',
+                question: 'What is this?',
+                options: ['cookie', 'cake', 'candy', 'cup'],
+                correct: 0,
+                image: '🍪',
+                word: 'cookie'
+            },
+            {
+                id: 10,
+                type: 'Letter Identification',
+                question: 'What letter is this?',
+                options: ['C', 'G', 'O', 'D'],
+                correct: 0,
+                image: 'C',
+                word: 'letter C',
+                isLetter: true
+            },
+            {
+                id: 11,
+                type: 'Letter Identification',
+                question: 'What letter is this?',
+                options: ['C', 'G', 'O', 'Q'],
+                correct: 1,
+                image: 'G',
+                word: 'letter G',
+                isLetter: true
+            },
+            {
+                id: 12,
+                type: 'Vocabulary',
+                question: 'Which word starts with C?',
+                options: ['goat', 'girl', 'car', 'apple'],
+                correct: 2,
+                image: '❓',
+                word: 'vocabulary'
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let mistakes = [];
+        let reviewMode = false;
+        let gameComplete = false;
+        let currentQuestionSet = [...questions];
+        let showingFeedback = false;
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function shuffleQuestions() {
+            if (showingFeedback) return;
+            currentQuestionSet = shuffleArray(questions);
+            currentQuestion = 0;
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            if (gameComplete) {
+                showCompletionScreen();
+                return;
+            }
+
+            const current = currentQuestionSet[currentQuestion];
+            
+            // Update question display
+            document.getElementById('questionText').textContent = current.question;
+            document.getElementById('wordInfo').textContent = `Word: ${current.word}`;
+            document.getElementById('questionType').textContent = current.type;
+            
+            // Update image
+            const imageElement = document.getElementById('questionImage');
+            if (current.isLetter) {
+                imageElement.textContent = current.image;
+                imageElement.className = 'question-image letter-display';
+            } else {
+                imageElement.textContent = current.image;
+                imageElement.className = 'question-image';
+            }
+            
+            // Update options
+            const buttons = document.querySelectorAll('.option-button');
+            buttons.forEach((button, index) => {
+                button.textContent = current.options[index];
+                button.className = 'option-button';
+                button.disabled = false;
+            });
+
+            // Update progress
+            const progress = ((currentQuestion + 1) / currentQuestionSet.length) * 100;
+            document.getElementById('progressFill').style.width = `${progress}%`;
+            document.getElementById('progressText').textContent = 
+                `Question ${currentQuestion + 1} of ${currentQuestionSet.length}`;
+            
+            // Update score
+            document.getElementById('scoreDisplay').textContent = `${score}/${questions.length}`;
+            
+            // Update review mode indicator
+            document.getElementById('reviewMode').classList.toggle('hidden', !reviewMode);
+            
+            // Update mistakes info
+            const mistakesInfo = document.getElementById('mistakesInfo');
+            if (mistakes.length > 0 && !reviewMode) {
+                mistakesInfo.textContent = `📚 ${mistakes.length} question${mistakes.length !== 1 ? 's' : ''} will be reviewed after this round`;
+                mistakesInfo.classList.remove('hidden');
+            } else {
+                mistakesInfo.classList.add('hidden');
+            }
+            
+            // Hide feedback
+            document.getElementById('feedback').classList.add('hidden');
+            showingFeedback = false;
+        }
+
+        function selectAnswer(optionIndex) {
+            if (showingFeedback) return;
+            
+            const current = currentQuestionSet[currentQuestion];
+            const isCorrect = optionIndex === current.correct;
+            const buttons = document.querySelectorAll('.option-button');
+            const feedbackElement = document.getElementById('feedback');
+            
+            showingFeedback = true;
+            
+            // Disable all buttons
+            buttons.forEach(button => button.disabled = true);
+            
+            // Show visual feedback on buttons
+            buttons[optionIndex].classList.add(isCorrect ? 'correct' : 'incorrect');
+            if (!isCorrect) {
+                buttons[current.correct].classList.add('correct');
+            }
+            
+            // Update score and mistakes
+            if (isCorrect) {
+                score++;
+                feedbackElement.textContent = '🎉 Correct! Well done!';
+                feedbackElement.className = 'feedback correct';
+            } else {
+                const correctAnswer = current.options[current.correct];
+                feedbackElement.textContent = `❌ Not quite! The correct answer is "${correctAnswer}"`;
+                feedbackElement.className = 'feedback incorrect';
+                
+                // Add to mistakes if not already there
+                if (!mistakes.find(m => m.id === current.id)) {
+                    mistakes.push(current);
+                }
+            }
+            
+            feedbackElement.classList.remove('hidden');
+            
+            // Move to next question after delay
+            setTimeout(() => {
+                moveToNextQuestion();
+            }, 2500);
+        }
+
+        function moveToNextQuestion() {
+            if (currentQuestion < currentQuestionSet.length - 1) {
+                currentQuestion++;
+                updateDisplay();
+            } else if (!reviewMode && mistakes.length > 0) {
+                // Start review mode
+                reviewMode = true;
+                currentQuestionSet = [...mistakes];
+                currentQuestion = 0;
+                mistakes = [];
+                updateDisplay();
+            } else {
+                // Game complete
+                gameComplete = true;
+                showCompletionScreen();
+            }
+        }
+
+        function showCompletionScreen() {
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('completionScreen').classList.remove('hidden');
+            document.getElementById('finalScore').textContent = `${score}/${questions.length}`;
+        }
+
+        function restartGame() {
+            currentQuestion = 0;
+            score = 0;
+            mistakes = [];
+            reviewMode = false;
+            gameComplete = false;
+            showingFeedback = false;
+            currentQuestionSet = shuffleArray(questions);
+            
+            document.getElementById('gameScreen').classList.remove('hidden');
+            document.getElementById('completionScreen').classList.add('hidden');
+            
+            updateDisplay();
+        }
+
+        // Initialize game
+        currentQuestionSet = shuffleArray(questions);
+        updateDisplay();
+    </script>
+</body>
+</html>
